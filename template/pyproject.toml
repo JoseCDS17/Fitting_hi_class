@@ -13,4 +13,4 @@ dependencies = ["numpy", "scipy"]
 packages = ["horndeski_template"]
 
 [tool.setuptools.package-data]
-horndeski_template = ["coefficients.json"]
+horndeski_template = ["coefficients.json", "error_map.npz"]

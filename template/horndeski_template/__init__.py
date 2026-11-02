@@ -2,4 +2,4 @@
 from .background import Background
 from .constants import PARAMETRIZATIONS
 from .horndeski import Horndeski
-from .template import GlobalTemplate
+from .template import ErrorMap, GlobalTemplate, TemplateWarning

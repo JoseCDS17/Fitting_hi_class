@@ -13,7 +13,7 @@ import numpy as np
 from lmfit import Model
 
 from horndeski_template import Background, Horndeski
-from horndeski_template import GlobalTemplate as AnalyticGlobalTemplate
+from horndeski_template import ErrorMap, GlobalTemplate as AnalyticGlobalTemplate
 from horndeski_template.template import tanh_kB_L
 
 from .config import DATA_DIR
@@ -348,7 +348,7 @@ class GlobalTemplate(AnalyticGlobalTemplate):
     def save(self, name):
         (DATA_DIR / 'templates').mkdir(parents=True, exist_ok=True)
         with open(DATA_DIR / 'templates' / f'{name}.pkl', 'wb') as f:
-            pickle.dump(self.__dict__, f)
+            pickle.dump(self.coefficients, f)
 
     @classmethod
     def load(cls, name):
@@ -366,6 +366,7 @@ class GlobalFit:
     L_means: dict = field(default_factory=dict)            # (w0, wa) -> MeanFit of L over its spectra
     L_coeffs: dict = field(default_factory=dict)           # {'l1': (value, error), 'l2': (value, error)}
     L_r2: float = np.nan                                   # R^2 of the L(w0, wa) fit
+    k_min: float = None                                    # lower k limit of the fits
 
     @property
     def template(self):
@@ -373,6 +374,29 @@ class GlobalFit:
                               {'m': (self.s_fit.m, self.s_fit.m_err),
                                'y0': (self.s_fit.y0, self.s_fit.y0_err)},
                               self.L_coeffs, next(iter(self.sets.values())).parametrization)
+
+    def error_map(self):
+        """ErrorMap of the template on the (w0, wa, cK, cB) grid of the sets, for k >= k_min. NaN where hi_class
+        failed (unstable models) or the template cannot be evaluated."""
+        template = self.template
+        w0s = np.unique([w0 for w0, _ in self.sets])
+        was = np.unique([wa for _, wa in self.sets])
+        cK = np.unique(np.concatenate([s.cK for s in self.sets.values()]))
+        cB = np.unique(np.concatenate([s.cB for s in self.sets.values()]))
+        error = np.full((len(w0s), len(was), len(cK), len(cB)), np.nan)
+        for (w0, wa), spectra in self.sets.items():
+            i, j = np.searchsorted(w0s, w0), np.searchsorted(was, wa)
+            for (ck, cb), err in template.errors(spectra, self.k_min).items():
+                error[i, j, np.searchsorted(cK, ck), np.searchsorted(cB, cb)] = err
+        k_min = self.k_min if self.k_min is not None else next(iter(self.sets.values())).k[0]
+        return ErrorMap(w0s, was, cK, cB, error, k_min)
+
+    def export(self):
+        """Publish this fit: GlobalTemplate.default() of horndeski_template returns it from now on."""
+        template = self.template
+        template.error_map = self.error_map()
+        template.export()
+        return template
 
     def L_model(self, w0, wa):
         return self.L_coeffs['l1'][0] * (1 + w0) + self.L_coeffs['l2'][0] * wa
@@ -395,7 +419,7 @@ def fit_global_template(sets, k_min=None, k_max=None, method='leastsq', verbose=
     spectrum fits have huge errors, so they barely weigh). L: weighted mean over the spectra of each
     background, then L = l1 (1 + w0) + l2 wa by least squares.
     """
-    gf = GlobalFit(sets)
+    gf = GlobalFit(sets, k_min=k_min)
     for key, spectra in sets.items():
         gf.spectrum_fits[key] = {}
         for ck, cb in spectra.pk_mg:
