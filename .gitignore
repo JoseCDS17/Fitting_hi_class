@@ -2,7 +2,9 @@
 archive/
 
 # Computed spectra and templates (regenerate with scripts/compute_spectra.py)
-data/
+data/*
+# except the external results used in the figures
+!data/DESI_results/
 
 # Python environment and build artifacts
 hiclass_env/
