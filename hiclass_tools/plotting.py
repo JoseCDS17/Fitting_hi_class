@@ -12,7 +12,16 @@ def use_style(fontsize=12, usetex=True):
     matplotlib.rcParams['font.size'] = fontsize
 
 
-def truncated_cmap(name, lo=0.2, hi=0.7):
+# Part of each colour map used by default: single-hue maps (Reds, Greens...) skip their white end, as in the
+# template examples; viridis skips its light yellow end
+CMAP_RANGES = {'viridis': (0.05, 0.85)}
+DEFAULT_RANGE = (0.35, 0.95)
+
+
+def truncated_cmap(name, lo=None, hi=None):
+    default_lo, default_hi = CMAP_RANGES.get(name, DEFAULT_RANGE)
+    lo = default_lo if lo is None else lo
+    hi = default_hi if hi is None else hi
     return mcolors.LinearSegmentedColormap.from_list('trunc', plt.get_cmap(name)(np.linspace(lo, hi, 256)))
 
 
