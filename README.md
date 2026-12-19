@@ -55,9 +55,9 @@ energy (`propto_omega`):
 $$\alpha_K = c_K \, \Omega_{DE}(a), \qquad \alpha_B = c_B \, \Omega_{DE}(a)$$
 
 The background is $w_0w_a$, and $P_{GR}$ is a GR run with a $w_0w_a$ fluid of the same $(w_0, w_a)$, so the
-deviation isolates the modified perturbations. The rest of the cosmology is fixed to $100 \, \theta_s = 1.04109$,
-$\omega_b = 0.02237$, $\omega_{cdm} = 0.1200$, $A_s = 2.1\times10^{-9}$, $n_s = 0.9649$, with massless neutrinos
-($N_{\rm eff} = 3.044$). With $\theta_s$ fixed, $h$ and $\Omega_{m,0}$ change with the background; the template
+deviation isolates the modified perturbations. The rest of the cosmology is fixed to Planck 2018 (TT,TE,EE+lowE+lensing):
+$100 \, \theta_s = 1.04030$ (the value CLASS gives for $h = 0.6736$), $\omega_b = 0.02237$, $\omega_{cdm} = 0.1200$, $A_s = 2.100\times10^{-9}$,
+$n_s = 0.9649$, with massless neutrinos ($N_{\rm eff} = 3.046$; a mass of $0.06$ eV changes $y(k)$ by less than 1\%). With $\theta_s$ fixed, $h$ and $\Omega_{m,0}$ change with the background; the template
 derives them analytically from $\theta_s$.
 
 ## The template
