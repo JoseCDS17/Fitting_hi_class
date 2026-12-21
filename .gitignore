@@ -5,6 +5,7 @@ archive/
 data/*
 # except the external results used in the figures
 !data/DESI_results/
+!data/planck2018/
 
 # Python environment and build artifacts
 hiclass_env/

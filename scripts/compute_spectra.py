@@ -3,7 +3,7 @@
 Edit the configuration block and run from the project root (hiclass_env activated):
     python scripts/compute_spectra.py
 
-Every entry of JOBS is one data set:
+Every entry of JOBS is one data set, and RUN lists the ones computed in this launch:
     one background  -> data/spectra/<name>.pkl
     several         -> data/spectra/<name>/<background>.pkl, one file each.
 Files already saved are skipped, so an interrupted run resumes by relaunching the script.
@@ -38,6 +38,22 @@ JOBS = [
     dict(name='range_DE_grid_wide', backgrounds=RANGE_GRID, k=np.logspace(-3, 1, 50),
          cK=np.logspace(3, 6, 10), cB=np.linspace(0.5, 1.5, 10)[1:]),   # without cB = 0.5
 ]
+
+# Fits of the template (notebooks/fitting)
+CK_FIT = np.logspace(3, 6, 10)
+CB_FIT = np.linspace(0.5, 1.5, 10)
+FIT_GRID_WIDE = [(w0, wa) for w0 in np.linspace(-1, -0.6, 21) for wa in np.linspace(-1.5, 0, 31)]
+FIT_GRID = [(w0, wa) for w0 in np.linspace(-1, -0.7, 10) for wa in np.linspace(-1, 0, 10)]
+
+JOBS += [
+    dict(name='fit_LCDM', backgrounds=LCDM, k=np.geomspace(1e-3, 10, 100), cK=CK_FIT, cB=CB_FIT),
+    dict(name='fit_w0wa', backgrounds=W0WA, k=np.geomspace(1e-3, 10, 100), cK=CK_FIT, cB=CB_FIT),
+    dict(name='fit_DE_grid_wide', backgrounds=FIT_GRID_WIDE, k=np.logspace(-3, 1, 50), cK=CK_FIT, cB=CB_FIT),
+    dict(name='fit_DE_grid', backgrounds=FIT_GRID, k=np.logspace(-3, 1, 50), cK=CK_FIT, cB=CB_FIT),
+]
+
+# Data sets computed in this launch, in this order (the others are only kept as a record of their parameters)
+RUN = ['fit_LCDM', 'fit_w0wa', 'fit_DE_grid_wide']
 # =========================================================
 
 
@@ -48,7 +64,8 @@ def file_name(job, w0, wa):
 
 
 if __name__ == '__main__':
-    for job in JOBS:
+    jobs = {job['name']: job for job in JOBS}
+    for job in (jobs[name] for name in RUN):
         print(f"===== {job['name']} =====")
         for w0, wa in job['backgrounds']:
             name = file_name(job, w0, wa)
