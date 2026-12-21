@@ -3,7 +3,7 @@
 Edit the configuration block and run from the project root (hiclass_env activated):
     python scripts/compute_spectra.py
 
-Every entry of JOBS is one data set, and RUN lists the ones computed in this launch:
+Every entry of JOBS is one data set (optional keys: z, cosmo), and RUN lists the ones computed in this launch:
     one background  -> data/spectra/<name>.pkl
     several         -> data/spectra/<name>/<background>.pkl, one file each.
 Files already saved are skipped, so an interrupted run resumes by relaunching the script.
@@ -15,6 +15,7 @@ import time
 
 import numpy as np
 
+from hiclass_tools.config import BASE_COSMO
 from hiclass_tools.spectra import SpectraSet, spectra_path
 
 # ===================== Configuration =====================
@@ -52,8 +53,16 @@ JOBS += [
     dict(name='fit_DE_grid', backgrounds=FIT_GRID, k=np.logspace(-3, 1, 50), cK=CK_FIT, cB=CB_FIT),
 ]
 
+# Redshift dependence of the deviation (notebooks/redshift). CLASS needs z_max_pk to store P(k) at z > 0
+REDSHIFTS = [0.0, 0.25, 0.5, 0.75]
+JOBS += [
+    dict(name=f'redshift_{bg_name}_z{z:.2f}', backgrounds=bg, k=np.geomspace(1e-3, 10, 100),
+         cK=10**np.array([3.0, 4.5, 6.0]), cB=CB_RANGE, z=z, cosmo={**BASE_COSMO, 'z_max_pk': max(REDSHIFTS)})
+    for bg_name, bg in [('LCDM', LCDM), ('w0wa', W0WA)] for z in REDSHIFTS
+]
+
 # Data sets computed in this launch, in this order (the others are only kept as a record of their parameters)
-RUN = ['fit_LCDM', 'fit_w0wa', 'fit_DE_grid_wide']
+RUN = [f'redshift_LCDM_z{z:.2f}' for z in REDSHIFTS]
 # =========================================================
 
 
@@ -74,5 +83,6 @@ if __name__ == '__main__':
                 continue
 
             t0 = time.time()
-            spectra = SpectraSet.compute(job['k'], job['cK'], job['cB'], w0, wa, PARAMETRIZATION, workers=WORKERS)
+            spectra = SpectraSet.compute(job['k'], job['cK'], job['cB'], w0, wa, PARAMETRIZATION,
+                                         cosmo=job.get('cosmo'), z=job.get('z', 0.0), workers=WORKERS)
             print(f'[saved] {spectra.save(name)} ({time.time() - t0:.0f} s)\n')
