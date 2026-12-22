@@ -67,10 +67,12 @@ def get_model(model):
     return MODELS[model] if isinstance(model, str) else model
 
 
-def r_squared(y, y_fit):
-    """Fraction of the variance of y explained by y_fit."""
-    ss_tot = np.sum((y - np.mean(y))**2)
-    return 1 - np.sum((y - y_fit)**2) / ss_tot if ss_tot > 0 else np.nan
+def r_squared(y, y_fit, weights=None):
+    """Fraction of the variance of y explained by y_fit. With weights (1/sigma^2 of a weighted fit), the
+    weighted variance, so that points the fit ignores (huge errors) do not dominate R^2 either."""
+    w = np.ones_like(y, dtype=float) if weights is None else np.asarray(weights, float)
+    ss_tot = np.sum(w * (y - np.average(y, weights=w))**2)
+    return 1 - np.sum(w * (y - y_fit)**2) / ss_tot if ss_tot > 0 else np.nan
 
 
 def relative_error(y, y_fit):
@@ -97,7 +99,7 @@ class LinearFit:
     x: np.ndarray             # data used in the fit
     values: np.ndarray
     sigma: np.ndarray
-    r2: float                 # fraction of the variance of `values` explained by the line
+    r2: float                 # fraction of the variance of `values` explained by the line (weighted as the fit)
 
     def __call__(self, x):
         return self.m * x + self.y0
@@ -110,7 +112,7 @@ def linear_fit(x, values, sigma):
 
     (m, y0), cov = np.polyfit(x, values, 1, w=1 / sigma, cov=True if len(x) > 3 else 'unscaled')
     return LinearFit(m, np.sqrt(abs(cov[0, 0])), y0, np.sqrt(abs(cov[1, 1])), x, values, sigma,
-                     r_squared(values, m * x + y0))
+                     r_squared(values, m * x + y0, weights=1 / sigma**2))
 
 
 @dataclass
