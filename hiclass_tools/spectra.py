@@ -149,8 +149,9 @@ class SpectraSet:
     def model(self, ck, cb):
         return Horndeski(ck, cb, self.background, self.parametrization)
 
-    def scales(self, ck, cb, N=0.0):
-        """(kB, kJ) in h/Mpc."""
+    def scales(self, ck, cb, N=None):
+        """(kB, kJ) in h/Mpc, at N = ln(a). Default: the redshift of the spectra, N = -ln(1 + z)."""
+        N = -np.log1p(self.z) if N is None else N
         m = self.model(ck, cb)
         return m.kB(N), m.kJ(N)
 

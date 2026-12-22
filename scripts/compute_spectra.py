@@ -61,8 +61,17 @@ JOBS += [
     for bg_name, bg in [('LCDM', LCDM), ('w0wa', W0WA)] for z in REDSHIFTS
 ]
 
+# Fit of the redshift dependence (notebooks/redshift/fit_redshift): the reduced grid of the robustness test
+ROBUSTNESS_GRID = [(-0.8, -0.75), (-0.9, -0.3), (-0.9, -1.2), (-0.7, -0.3), (-0.7, -1.2)]
+JOBS += [
+    dict(name=f'redshift_grid_z{z:.2f}', backgrounds=ROBUSTNESS_GRID, k=np.logspace(-3, 1, 50),
+         cK=10**np.array([3.5, 4.5, 5.5]), cB=np.array([0.75, 1.0, 1.25]), z=z,
+         cosmo={**BASE_COSMO, 'z_max_pk': max(REDSHIFTS)})
+    for z in REDSHIFTS
+]
+
 # Data sets computed in this launch, in this order (the others are only kept as a record of their parameters)
-RUN = [f'redshift_LCDM_z{z:.2f}' for z in REDSHIFTS]
+RUN = [f'redshift_grid_z{z:.2f}' for z in REDSHIFTS]
 # =========================================================
 
 
